@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <title>Sentinel Gantt Chart | JSCharting</title>
+    <meta http-equiv="content-type" content="text-html; charset=utf-8" />
+
+    <script type="text/javascript" src="./jscharting.js"></script>
+
+    <link rel="stylesheet" type="text/css" href="./all.css" />
+
+    <style></style>
+  </head>
+  <body>
+    <div id="chartDiv1" class="chartDiv" style="max-width: 900px;height: 560px; margin: auto;"></div>
+
+    <script type="text/javascript">
+      // Colonne dell'etichetta: nome task + durata in settimane.
+      var columnWidths = [190, 30],
+        span = function(val, width) {
+          return '<span style="width:' + width + 'px;">' + val + '</span>';
+        },
+        mapLabels = function(labels) {
+          return labels
+            .map(function(v, i) {
+              return span(v, columnWidths[i]);
+            })
+            .join('');
+        },
+        tickTemplate = mapLabels(['%name', '{weeks(%high-%low):n0}w']);
+
+      // Percorso critico della v1 (catena finish-to-start).
+      var criticalPath = 'components,fw_gps,fw_nfc,integration'.split(','),
+        criticalpathStyle = { color: '#d50000', width: 2 };
+
+      var chart = JSC.chart(
+        'chartDiv1',
+        {
+          title_label_text: 'Sentinel: da %min a %max',
+          legend_visible: false,
+
+          type: 'horizontal column solid',
+          zAxis_scale_type: 'stacked',
+          yAxis: {
+            scale: { type: 'time', range: { padding: 0 } }
+          },
+          xAxis: { spacingPercentage: 0.5 },
+          palette: ['#1D9E75', '#7F77DD'],
+          defaultSeries: {
+            defaultPoint: {
+              xAxisTick_label_text: tickTemplate,
+              outline_width: 0,
+              tooltip: '<b>%name</b> <br/>%low - %high<br/>{days(%high-%low)} giorni'
+            }
+          },
+          series: [
+            {
+              name: 'Versione 1',
+              points: [
+                { name: 'Componenti e banco prova', y: ['11/30/2026', '12/14/2026'], id: 'components' },
+                { name: 'Cablaggi e alimentazione', y: ['12/07/2026', '12/28/2026'], id: 'wiring' }
+              ]
+            },
+            {
+              name: 'Versione 1',
+              points: [
+                { name: 'Firmware GPS, LTE, MQTT', y: ['12/14/2026', '01/11/2027'], id: 'fw_gps', parent: 'components' },
+                { name: 'Broker MQTT su VPS (TLS)', y: ['12/14/2026', '01/04/2027'], id: 'broker', parent: 'components' },
+                { name: 'App: mappa e posizione', y: ['12/28/2026', '02/01/2027'], id: 'app_map' }
+              ]
+            },
+            {
+              name: 'Versione 1',
+              points: [
+                { name: 'Firmware BLE', y: ['01/04/2027', '01/25/2027'], id: 'fw_ble', parent: 'broker' },
+                { name: 'Firmware NFC (NTAG 424 DNA)', y: ['01/11/2027', '02/01/2027'], id: 'fw_nfc', parent: 'fw_gps' },
+                { name: 'App: disarmo BLE/NFC/remoto', y: ['01/18/2027', '02/15/2027'], id: 'app_disarm' }
+              ]
+            },
+            {
+              name: 'Versione 1',
+              points: [
+                { name: 'Integrazione e test in auto', y: ['02/08/2027', '03/01/2027'], id: 'integration', parent: 'fw_nfc' },
+                { name: 'Installazione e collaudo v1', y: ['02/22/2027', '03/08/2027'], id: 'accept_v1' }
+              ]
+            },
+            {
+              name: 'Versione 2',
+              points: [
+                { name: 'Relè e logica anti-hijack', y: ['03/08/2027', '03/29/2027'], id: 'relay', parent: 'accept_v1' },
+                { name: 'Sicurezza BLE e comandi', y: ['03/15/2027', '04/19/2027'], id: 'security' },
+                { name: 'Sirena e sensori porte', y: ['03/22/2027', '04/19/2027'], id: 'siren' }
+              ]
+            },
+            {
+              name: 'Versione 2',
+              points: [
+                { name: 'Test e collaudo v2', y: ['04/19/2027', '05/10/2027'], id: 'accept_v2', parent: 'siren,security' }
+              ]
+            }
+          ],
+          toolbar_items: {
+            'Percorso critico v1': {
+              type: 'checkbox',
+              value: true,
+              position: 'inside top right',
+              events_change: function(value) {
+                var chart = this.chart;
+                if (value) {
+                  chart.connectors(criticalPath, criticalpathStyle);
+                } else {
+                  chart.connectors();
+                }
+              }
+            }
+          }
+        },
+        highlightCriticalPath
+      );
+
+      function highlightCriticalPath(chart) {
+        chart.connectors(criticalPath, criticalpathStyle);
+      }
+    </script>
+  </body>
+</html>
