@@ -19,50 +19,53 @@
 
 
 \begin{document}
-
-[Antifurto]
-
-\begin{center}
-\begin{tikzpicture}
-    \begin{umlsystem}[x=4] {Sistema}
-        \umlusecase[x=3, y=-3, width=2.2cm]{Geolocalizzazione} 
-        \umlusecase[x=4, y=-4.5, width=2.8cm]{Creazione utente-cliente} 
-        \umlusecase[y=-3.5, width=1.8cm] {Abbinamento Veicolo}
-        \umlusecase[x=3.7, y=-1.8, width=1.8cm] {Notifica di stato}
-        \umlusecase[x=-1, y=1.7, width=1.8cm] {Accesso all'APP}
-        \umlusecase[x=3.7, y=1.8, width=2cm] {Attivazione/
-        	Disattivazione} 
-        \umlusecase[x=3.8, y=0, width=2cm] {Inibiz. avviamento}              
-    \end{umlsystem}
-        
-    \umlactor{Cliente} 
-    \umlactor[y=-4.5] {Nuovo Cliente}
-    \umlactor[x=12, y=-1.5] {GPS}
-    \umlactor[x=12, y=1.3] {Ladro}
-    \umlactor[x=12, y=-4] {Installatore}
-
-    %\umlinherit{Attore che eredita}{Attore}
-    \umlassoc{Nuovo Cliente}{usecase-2}
-    \umlassoc{Installatore}{usecase-2}
-    \umlassoc{Installatore}{usecase-3}
-    \umlassoc{Cliente}{usecase-3}
-    \umlassoc{Cliente}{usecase-1}
-    \umlassoc{Cliente}{usecase-5}
-    \umlassoc{GPS}{usecase-1}
-    \umlassoc{Cliente}{usecase-4}
-    \umlassoc{Ladro}{usecase-4}
-    \umlassoc{Cliente}{usecase-6}
-    \umlassoc{Cliente}{usecase-7}
-    %\umlassoc{Attore}{usecase-2}
-        
-    %\umlinclude{usecase-2}{usecase-1}
-    \umlextend{usecase-5}{usecase-1}
-    \umlextend{usecase-5}{usecase-4}
-    \umlextend{usecase-7}{usecase-6}
-        
-    %\umlassoc{Attore}{usecase-4}
-    %\umlassoc{Fornitore}{usecase-4}
-\end{tikzpicture}
-\end{center}
-
-\end{document} 
+	
+	[Antifurto]
+	
+	\begin{center}
+		\resizebox{\linewidth}{!}{%
+			\begin{tikzpicture}
+				\begin{umlsystem}{Sistema}
+					\umlusecase[name=geo, x=11, y=-1.6, width=2.4cm]{Geolocalizzazione}
+					\umlusecase[name=creazione, x=5, y=-8, width=2.4cm]{Creazione utente-cliente}
+					\umlusecase[name=abbinamento, x=10, y=-6.2, width=2cm]{Abbinamento Veicolo}
+					\umlusecase[name=notifica, x=11, y=1.2, width=1.8cm]{Notifica di stato}
+					\umlusecase[name=accesso, x=6, y=-1.2, width=1.8cm]{Accesso all'APP}
+					\umlusecase[name=attivazione, x=6, y=3.5, width=2.2cm]{Attivazione/ Disattivazione}
+					\umlusecase[name=inibizione, x=11, y=3.5, width=2cm]{Inibiz. avviamento}
+					\umlusecase[name=installazione, x=10, y=-9.8, width=2cm]{Installazione antifurto}
+					\umlusecase[name=posizione, x=11, y=-4, width=1.8cm]{Ricevi posizione}
+				\end{umlsystem}
+				
+				\umlactor{Cliente}
+				\umlactor[y=-8]{Nuovo Cliente}
+				\umlactor[x=15.5, y=-4]{GPS}
+				\umlactor[x=15.5, y=1.2]{Ladro}
+				\umlactor[x=15.5, y=-8]{Installatore}
+				
+				% Associazioni
+				\umlassoc{Cliente}{abbinamento}
+				\umlassoc{Cliente}{notifica}
+				\umlassoc{Cliente}{accesso}
+				\umlassoc{Cliente}{attivazione}
+				\umlassoc{Nuovo Cliente}{creazione}
+				\umlassoc{Installatore}{abbinamento}
+				\umlassoc{Installatore}{installazione}
+				\umlassoc{GPS}{posizione}
+				\umlassoc{Ladro}{notifica}
+				
+				% Inclusioni
+				\umlinclude{creazione}{installazione}
+				\umlinclude{creazione}{abbinamento}
+				
+				\umlinclude{attivazione}{inibizione}
+				\umlinclude{geo}{posizione}
+				
+				% Estensioni
+				\umlextend{geo}{accesso}
+				\umlextend{accesso}{notifica}
+			\end{tikzpicture}%
+		}
+	\end{center}
+	
+\end{document}
